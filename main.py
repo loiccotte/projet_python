@@ -91,7 +91,12 @@ for entree in entrees:
     corpus.add(doc)
 
 
-df = pd.DataFrame([{"id": doc_id, "texte": doc.texte, "origine": doc.getType()} for doc_id, doc in corpus.id2doc.items()])
+df = pd.DataFrame(
+    [
+        {"id": doc_id, "texte": doc.texte, "origine": doc.getType()}
+        for doc_id, doc in corpus.id2doc.items()
+    ]
+)
 print(df.shape)
 print(df.head())
 print(df["origine"].value_counts())
@@ -177,5 +182,7 @@ for document in corpus.id2doc.values():
 c1 = Corpus("climat")
 c2 = Corpus("autre_nom")
 
-print("Même instance ?", c1 is c2)  
+print("Même instance ?", c1 is c2)
 print("Nom conservé :", c2.nom)
+
+print(f'test : {c1.concorde("climat")}')

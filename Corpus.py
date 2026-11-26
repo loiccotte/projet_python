@@ -2,6 +2,8 @@ import pandas as pd
 from datetime import datetime
 from Document import Document
 from Auteur import Auteur
+import re
+import pandas as pd
 
 
 class Corpus:
@@ -21,6 +23,7 @@ class Corpus:
         self.id2doc = {}
         self.ndoc = 0
         self.naut = 0
+        self.texte_complet = None
         self._initialized = True
 
     def add(self, doc):
@@ -39,13 +42,17 @@ class Corpus:
         docs_tries = sorted(self.id2doc.values(), key=lambda d: d.date, reverse=True)
         print(f"documents les plus récents du corpus '{self.nom}'")
         for doc in docs_tries[:n]:
-            print(f"[{doc.date.strftime('%Y-%m-%d')}] {doc.titre} ({doc.auteur}) - {doc.getType()}")
+            print(
+                f"[{doc.date.strftime('%Y-%m-%d')}] {doc.titre} ({doc.auteur}) - {doc.getType()}"
+            )
 
     def show_by_title(self, n=5):
         docs_tries = sorted(self.id2doc.values(), key=lambda d: d.titre.lower())
         print(f"premiers documents par ordre alphabétique")
         for doc in docs_tries[:n]:
-            print(f"{doc.titre} - {doc.auteur} ({doc.date.strftime('%Y-%m-%d')}) - {doc.getType()}")
+            print(
+                f"{doc.titre} - {doc.auteur} ({doc.date.strftime('%Y-%m-%d')}) - {doc.getType()}"
+            )
 
     def __repr__(self):
         return f"Corpus '{self.nom}' : {self.ndoc} documents, {self.naut} auteurs"
@@ -87,3 +94,39 @@ class Corpus:
         print(
             f"Corpus '{self.nom}' rechargé : {self.ndoc} documents, {self.naut} auteurs."
         )
+
+    def search(self, mot_cle):
+        mots = [mot_cle]
+
+        if self.texte_complet == None:
+            self.texte_complet = "".join([doc.texte for doc in self.id2doc.values()])
+
+        for m in re.finditer(mot_cle, self.texte_complet, re.IGNORECASE):
+            print(m.group())
+            mots.append(m.group())
+        return len(mots)
+
+    def concorde(self, mot_cle):
+        phrases = {}
+        n = 0
+
+        if self.texte_complet == None:
+            self.texte_complet = "".join([doc.texte for doc in self.id2doc.values()])
+
+        for m in re.finditer(mot_cle, self.texte_complet, re.IGNORECASE):
+            g = self.texte_complet.rfind(r"[.!?]", 0, m.start()) + 1
+            d = self.texte_complet.find(r"[.!?]", m.end())
+
+            contexte = self.texte_complet[g:d].strip()
+
+            print("Contexte : ", contexte)
+            print(m.group())
+
+            phrases[n] = {
+                "gauche": self.texte_complet[g : m.start()].strip(),
+                "texte": mot_cle,
+                "droite": self.texte_complet[m.end() : d].strip,
+            }
+            n += 1
+
+        return pd.DataFrame(phrases, columns=["gauche", "texte", "droit"])
