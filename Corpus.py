@@ -114,8 +114,9 @@ class Corpus:
             self.texte_complet = "".join([doc.texte for doc in self.id2doc.values()])
 
         for m in re.finditer(mot_cle, self.texte_complet, re.IGNORECASE):
-            g = self.texte_complet.rfind(r"[.!?]", 0, m.start()) + 1
-            d = self.texte_complet.find(r"[.!?]", m.end())
+            g = max(self.texte_complet.rfind(p, 0, m.start()) for p in ".!?") + 1
+            fin = re.search(r"[.!?]", self.texte_complet[m.end() :])
+            d = m.end() + fin.start() + 1 if fin else len(self.texte_complet)
 
             contexte = self.texte_complet[g:d].strip()
 
@@ -125,8 +126,10 @@ class Corpus:
             phrases[n] = {
                 "gauche": self.texte_complet[g : m.start()].strip(),
                 "texte": mot_cle,
-                "droite": self.texte_complet[m.end() : d].strip,
+                "droite": self.texte_complet[m.end() : d].strip(),
             }
             n += 1
 
-        return pd.DataFrame(phrases, columns=["gauche", "texte", "droit"])
+        return pd.DataFrame.from_dict(
+            phrases, orient="index", columns=["gauche", "texte", "droite"]
+        )
