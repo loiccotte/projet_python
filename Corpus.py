@@ -6,6 +6,17 @@ import re
 import pandas as pd
 
 
+def supprimer_balises(texte):
+    return re.sub(r"<[^>]*>", " ", texte)
+
+
+def nettoyer_texte(texte):
+    texte = supprimer_balises(texte).lower()
+    texte = re.sub(r"\n", " ", texte)
+    texte = re.sub(r"[^a-z ]", " ", texte)
+    return texte
+
+
 class Corpus:
     _instance = None
 
@@ -133,3 +144,35 @@ class Corpus:
         return pd.DataFrame.from_dict(
             phrases, orient="index", columns=["gauche", "texte", "droite"]
         )
+
+    def stats(self, n=5):
+        vocab = set()
+        occurences = {}
+        docs = {}
+
+        for doc in self.id2doc.values():
+            texte = nettoyer_texte(doc.texte)
+            mots = texte.split()
+
+            # un exemplaire de chaque mot dans le vocab
+            vocab.update(mots)
+
+            # occurence de chaque mots dans l'ensemble des documents
+            for mot in mots:
+                if mot in occurences:
+                    occurences[mot] = occurences[mot] + 1
+                else:
+                    occurences[mot] = 1
+
+            # nombre de documents ou le mot est présent
+            for mot in set(mots):
+                if mot in docs:
+                    docs[mot] = docs[mot] + 1
+                else:
+                    docs[mot] = 1
+        print(f"Le corpus compte {len(vocab)} mots différents")
+        classement_mots = sorted(occurences, key=occurences.get, reverse=True)
+        print(f"Les {n} mots les plus fréquents : ")
+
+        for mot in classement_mots[:n]:
+            print(f"{mot} : {occurences[mot]} apparitions")

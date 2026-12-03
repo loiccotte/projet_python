@@ -7,7 +7,7 @@ import pandas as pd
 from datetime import datetime
 from Document import Document
 from Auteur import Auteur
-from Corpus import Corpus
+from Corpus import Corpus, supprimer_balises, nettoyer_texte
 from HackerNewsDocument import HackerNewsDocument
 from ArxivDocument import ArxivDocument
 from DocumentFactory import DocumentFactory
@@ -186,3 +186,13 @@ print("Même instance ?", c1 is c2)
 print("Nom conservé :", c2.nom)
 
 print(f'test : {c1.concorde("climat")}')
+
+
+# 2.1 supprimer_balises
+print(supprimer_balises('Test <a Test="Test" rel="nofollow">ce lien</a> et <i>ça</i>'))
+
+
+print(nettoyer_texte("Test <i>Test</i>!\nTest "))
+
+
+corpus.stats(5)
