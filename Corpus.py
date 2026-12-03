@@ -125,7 +125,7 @@ class Corpus:
 
             phrases[n] = {
                 "gauche": self.texte_complet[g : m.start()].strip(),
-                "texte": mot_cle,
+                "texte": m.group(),  # note : mot_cle ici renverrait le mot cle sans prise en compte de la case trouvé dans le texte
                 "droite": self.texte_complet[m.end() : d].strip(),
             }
             n += 1
