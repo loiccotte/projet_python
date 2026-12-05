@@ -17,7 +17,6 @@ class SearchEngine:
         self._construire_matrices()
 
     def _construire_matrices(self):
-        #1.1
         mots_uniques = set()
         for doc in self.corpus.id2doc.values():
             mots_uniques.update(nettoyer_texte(doc.texte).split())
@@ -28,7 +27,6 @@ class SearchEngine:
             for idx, mot in enumerate(mots_tries)
         }
       
-        #1.2 
         ligne = []
         colonne = []
         occurence = []
