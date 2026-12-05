@@ -11,6 +11,7 @@ from Corpus import Corpus, supprimer_balises, nettoyer_texte
 from HackerNewsDocument import HackerNewsDocument
 from ArxivDocument import ArxivDocument
 from DocumentFactory import DocumentFactory
+from SearchEngine import SearchEngine
 
 theme = "climat"
 id2doc = {}
@@ -193,6 +194,14 @@ print(supprimer_balises('Test <a Test="Test" rel="nofollow">ce lien</a> et <i>ç
 
 
 print(nettoyer_texte("Test <i>Test</i>!\nTest "))
+
+#test td7
+corpus = Corpus("climat")
+corpus.load("corpus_climat.csv")
+
+moteur = SearchEngine(corpus)
+print(moteur.search("changement climatique", n_docs=5))
+
 
 
 corpus.stats(5)
