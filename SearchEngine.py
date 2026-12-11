@@ -3,6 +3,7 @@ from collections import Counter
 from scipy.sparse import csr_matrix
 import numpy as np
 import pandas as pd
+from tqdm import tqdm
 
 
 class SearchEngine:
@@ -33,7 +34,7 @@ class SearchEngine:
         total_occ_corpus = Counter()
         nb_docs_corpus = Counter()
 
-        for doc_id, doc in self.corpus.id2doc.items():
+        for doc_id, doc in tqdm(self.corpus.id2doc.items(),total=self.corpus.ndoc, desc="Construction des matrices"):
             mots = nettoyer_texte(doc.texte).split()
             compteur = Counter(mots)
             total_occ_corpus.update(mots)
