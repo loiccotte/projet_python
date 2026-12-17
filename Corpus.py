@@ -4,7 +4,7 @@ from Document import Document
 from Auteur import Auteur
 import re
 import pandas as pd
-
+import pickle
 
 def supprimer_balises(texte):
     return re.sub(r"<[^>]*>", " ", texte)
@@ -176,3 +176,14 @@ class Corpus:
 
         for mot in classement_mots[:n]:
             print(f"{mot} : {occurences[mot]} apparitions")
+    def save_pickle(self, chemin_fichier):
+        with open(chemin_fichier, "wb") as f:
+            pickle.dump(self, f)
+        print(f"Corpus '{self.nom}' sauvegardé dans '{chemin_fichier}'.")
+
+    @classmethod
+    def load_pickle(cls, chemin_fichier):
+        with open(chemin_fichier, "rb") as f:
+            obj = pickle.load(f)
+        cls._instance = obj          # remet le singleton à jour
+        return obj

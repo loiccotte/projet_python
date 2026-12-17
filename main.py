@@ -1,3 +1,7 @@
+import truststore
+
+truststore.inject_into_ssl()  # utilise les certificats Windows (corrige CERTIFICATE_VERIFY_FAILED)
+
 import json
 import html
 import urllib.request
@@ -12,7 +16,8 @@ from HackerNewsDocument import HackerNewsDocument
 from ArxivDocument import ArxivDocument
 from DocumentFactory import DocumentFactory
 from SearchEngine import SearchEngine
-
+import truststore
+truststore.inject_into_ssl()
 theme = "climat"
 id2doc = {}
 id2aut = {}
@@ -205,3 +210,9 @@ print(moteur.search("changement climatique", n_docs=5))
 
 
 corpus.stats(5)
+
+import pickle
+
+corpus.save_pickle("corpus_climat.pkl")
+
+
